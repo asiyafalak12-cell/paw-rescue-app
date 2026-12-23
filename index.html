@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paw Rescue – Rescue Request</title>
+<style>
+  :root {
+    --navy: #6d1a36;
+    --navy-dark: #4a0f24;
+    --teal: #6d1a36;
+    --beige: #f4d6dc;
+    --beige-dark: #e8b9c4;
+    --bg: #fdf3f5;
+    --light: #fcecef;
+    --paw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46' viewBox='0 0 46 46'%3E%3Cg fill='%23f0c9d2' transform='rotate(-15 23 23)'%3E%3Cpath d='M23 22c-5 0-9 5-9 8.500 0 3 2.500 4.500 5.500 4.500 1.500 0 2-.5 3.500-.5s2 .5 3.500.5c3 0 5.500-1.500 5.500-4.500C32 27 28 22 23 22z'/%3E%3Cellipse cx='14' cy='20' rx='2.600' ry='3.600'/%3E%3Cellipse cx='20' cy='13.500' rx='2.600' ry='3.800'/%3E%3Cellipse cx='27' cy='13.500' rx='2.600' ry='3.800'/%3E%3Cellipse cx='33' cy='20' rx='2.600' ry='3.600'/%3E%3C/g%3E%3C/svg%3E");
+    --paw-navy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46' viewBox='0 0 46 46'%3E%3Cg fill='%23f4d6dc' fill-opacity='.14' transform='rotate(-15 23 23)'%3E%3Cpath d='M23 22c-5 0-9 5-9 8.500 0 3 2.500 4.500 5.500 4.500 1.500 0 2-.5 3.500-.5s2 .5 3.500.5c3 0 5.500-1.500 5.500-4.500C32 27 28 22 23 22z'/%3E%3Cellipse cx='14' cy='20' rx='2.600' ry='3.600'/%3E%3Cellipse cx='20' cy='13.500' rx='2.600' ry='3.800'/%3E%3Cellipse cx='27' cy='13.500' rx='2.600' ry='3.800'/%3E%3Cellipse cx='33' cy='20' rx='2.600' ry='3.600'/%3E%3C/g%3E%3C/svg%3E");
+    --ok: #1b7a3a;
+    --err: #b3261e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--navy);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+  .app {
+    width: 100%;
+    max-width: 440px;
+    background: #fff;
+    min-height: 100vh;
+    padding: 0 18px 30px;
+    position: relative;
+  }
+
+  /* Heading with animal outline */
+  .title {
+    display: flex; align-items: center; gap: 14px;
+    background-color: var(--teal);
+    background-image: var(--paw-navy);
+    border-radius: 0 0 50% 50% / 0 0 36px 36px;
+    padding: 30px 22px 34px;
+    margin: 0 -18px 6px;
+  }
+  .title svg { width: 46px; height: 46px; flex: none; }
+  h1 { font-size: 1.6rem; color: var(--beige); }
+  .brand {
+    display: inline-block;
+    margin: 4px 0 8px;
+    padding: 3px 12px;
+    font-size: .85rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--navy);
+    background: var(--beige);
+    border-radius: 999px;
+  }
+  .sub { color: var(--beige); font-size: .9rem; margin-bottom: 8px; }
+  label, .field-label { display: block; font-weight: 600; font-size: .95rem; margin: 18px 0 8px; color: var(--navy); }
+
+  /* Progress */
+  .progress { display: flex; gap: 10px; margin: 20px 0 4px; }
+  .step { flex: 1; text-align: center; }
+  .bar {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--beige);
+    transition: background-color .25s ease;
+  }
+  .step.done .bar { background: var(--navy); }
+  .step span { display: block; margin-top: 6px; font-size: .75rem; color: var(--navy); }
+
+  /* Photo */
+  .photo-box {
+    border: 2px dashed var(--navy);
+    border-radius: 14px;
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background-color: var(--light);
+    background-image: var(--paw);
+  }
+  .photo-box img { width: 100%; display: block; }
+  .photo-box span { color: var(--navy); opacity: .7; font-size: .9rem; padding: 12px; text-align: center; }
+  .photo-actions { display: flex; gap: 10px; margin-top: 10px; }
+
+  /* Shared burgundy-outline, blush-fill style */
+  .photo-actions label.btn, .gps, input[type="text"], textarea {
+    background-color: var(--light);
+    color: var(--navy);
+    border: 2px solid var(--navy);
+    border-radius: 10px;
+    font: inherit;
+  }
+  .photo-actions label.btn {
+    flex: 1;
+    margin: 0;
+    padding: 12px;
+    text-align: center;
+    font-size: .95rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .photo-actions label.btn:hover, .gps:hover { background-color: var(--beige); }
+
+  /* Location */
+  .loc-row { display: flex; gap: 8px; }
+  input[type="text"], textarea { width: 100%; padding: 13px; background-image: var(--paw); }
+  input::placeholder, textarea::placeholder { color: var(--navy); opacity: .55; }
+  textarea { min-height: 110px; resize: vertical; }
+  .gps {
+    flex: none;
+    padding: 0 14px;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  input:focus, textarea:focus, button:focus-visible, .btn:focus-within, .shelter:focus-within {
+    outline: 3px solid #c27a8f;
+    outline-offset: 1px;
+  }
+
+  /* Shelters */
+  .hint { font-size: .8rem; opacity: .75; margin: -4px 0 10px; }
+  .shelter-list { display: flex; flex-direction: column; gap: 10px; }
+  .shelter {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 14px;
+    border: 2px solid var(--navy);
+    border-radius: 12px;
+    background-color: var(--light);
+    cursor: pointer;
+    margin: 0;
+    font-weight: 400;
+    transition: background-color .2s ease;
+  }
+  .shelter:hover { background-color: var(--beige); }
+  .shelter.selected { background-color: var(--beige); border-color: var(--navy-dark); }
+  .shelter input { position: absolute; opacity: 0; pointer-events: none; }
+  .box {
+    flex: none;
+    width: 24px; height: 24px; margin-top: 2px;
+    border: 2px solid var(--navy);
+    border-radius: 7px;
+    background: #fff;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .box svg { width: 16px; height: 16px; opacity: 0; transition: opacity .15s ease; }
+  .shelter.selected .box { background: var(--navy); }
+  .shelter.selected .box svg { opacity: 1; }
+  .shelter .name { font-weight: 700; font-size: .98rem; }
+  .shelter .area { font-size: .82rem; opacity: .85; margin-top: 2px; }
+  .shelter-tools { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .link-btn {
+    background: none; border: none; color: var(--navy);
+    font: inherit; font-size: .82rem; font-weight: 600;
+    text-decoration: underline; cursor: pointer;
+  }
+
+  /* Send */
+  .send {
+    width: 100%;
+    margin-top: 26px;
+    padding: 16px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--beige);
+    background-color: var(--navy);
+    border: 2px solid var(--navy);
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .send:hover { background-color: var(--navy-dark); }
+  .send:disabled { opacity: .6; cursor: wait; }
+  .msg { margin-top: 14px; font-size: .92rem; min-height: 1.2em; }
+  .msg.ok { color: var(--ok); }
+  .msg.err { color: var(--err); }
+
+  /* Success screen */
+  .success {
+    display: none;
+    position: absolute; inset: 0;
+    background: #fff;
+    flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 30px 24px;
+    z-index: 5;
+  }
+  .success.show { display: flex; }
+  .tick-circle { width: 90px; height: 90px; }
+  .tick-circle circle {
+    fill: none; stroke: var(--ok); stroke-width: 5;
+    stroke-dasharray: 302; stroke-dashoffset: 302;
+    animation: draw .6s ease forwards;
+  }
+  .tick-circle path {
+    fill: none; stroke: var(--ok); stroke-width: 6;
+    stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 60; stroke-dashoffset: 60;
+    animation: draw .4s .55s ease forwards;
+  }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .success h2 { margin-top: 10px; font-size: 1.5rem; color: var(--ok); }
+  .success p { margin-top: 10px; font-size: .95rem; }
+  .sent-list { list-style: none; margin-top: 14px; display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .sent-list li {
+    background: var(--light); border: 2px solid var(--navy);
+    border-radius: 10px; padding: 10px 12px; font-weight: 600; font-size: .92rem;
+  }
+  .sent-list li::before { content: "\2713  "; color: var(--ok); font-weight: 800; }
+  .again { max-width: 260px; }
+
+  /* ---------- Extra polish + puppy doodles ---------- */
+  body { background-image: var(--paw); background-color: var(--bg); }
+  .app { box-shadow: 0 10px 40px rgba(109,26,54,.18); }
+  .title {
+    position: relative;
+    background-image: var(--paw-navy), linear-gradient(135deg, #8a2447 0%, #4a0f24 100%);
+    box-shadow: 0 8px 18px rgba(74,15,36,.25);
+  }
+  h1 { font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; font-size: 1.7rem; letter-spacing: .01em; }
+  .pup { width: 56px; height: 56px; color: var(--navy); }
+  .pup-head {
+    position: absolute; right: 20px; bottom: -34px;
+    width: 68px; height: 68px; padding: 5px;
+    background: #fff; border: 2.5px solid var(--navy); border-radius: 50%;
+    box-shadow: 0 4px 10px rgba(74,15,36,.25);
+    transform: rotate(8deg);
+  }
+  .progress { margin-top: 44px; }
+  .step.done .bar { background: linear-gradient(90deg, #8a2447, var(--navy)); }
+  .app > label::before, .app > .field-label::before { content: "\1F43E  "; font-size: .85em; }
+  .photo-box { box-shadow: 0 4px 12px rgba(109,26,54,.12); }
+  .photo-box span { display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 600; }
+  .photo-box .pup { width: 78px; height: 78px; opacity: .85; }
+  input[type="text"], textarea, .photo-actions label.btn, .gps { box-shadow: 0 2px 6px rgba(109,26,54,.10); transition: transform .15s ease, background-color .2s ease; }
+  .photo-actions label.btn:hover, .gps:hover { transform: translateY(-1px); }
+  .shelter { box-shadow: 0 2px 6px rgba(109,26,54,.10); }
+  .shelter:hover { transform: translateY(-1px); }
+  .doodles { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 26px 0 -10px; color: var(--navy); }
+  .doodles .bone { width: 44px; height: 18px; opacity: .55; }
+  .doodles .pup { width: 50px; height: 50px; }
+  .doodles .bone:first-child { transform: rotate(-12deg); }
+  .doodles .bone:last-child { transform: rotate(12deg); }
+  .send {
+    background-image: linear-gradient(135deg, #8a2447, #4a0f24);
+    box-shadow: 0 6px 16px rgba(74,15,36,.35);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .send:hover { transform: translateY(-2px); box-shadow: 0 9px 20px rgba(74,15,36,.4); }
+  .send:active { transform: translateY(0); }
+  .foot { text-align: center; margin-top: 18px; font-size: .85rem; font-weight: 600; opacity: .75; }
+  .pup-success { width: 110px; height: 110px; margin-bottom: 4px; transform-origin: 50% 90%; animation: wag 1.2s ease-in-out 3; }
+  @keyframes wag { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+  @media (prefers-reduced-motion: reduce) { .pup-success, .tick-circle circle, .tick-circle path { animation: none; stroke-dashoffset: 0; } }
+
+  /* ---------- Splash / intro screen ---------- */
+  .splash {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; padding: 24px; text-align: center; color: var(--beige);
+    background-color: var(--navy-dark);
+    background-image: var(--paw-navy), radial-gradient(circle at 50% 35%, #8a2447 0%, #4a0f24 70%);
+    transition: opacity .6s ease, visibility .6s ease;
+    cursor: pointer;
+  }
+  .splash.hide { opacity: 0; visibility: hidden; }
+  .splash-logo {
+    width: 128px; height: 128px; padding: 14px; color: var(--beige);
+    border: 3px solid var(--beige); border-radius: 50%;
+    background: rgba(244,214,220,.08);
+    animation: pop .7s cubic-bezier(.2,1.4,.4,1) both;
+  }
+  .splash h1 { margin-top: 18px; font-size: 2.3rem; letter-spacing: .04em; animation: rise .7s .25s ease both; }
+  .splash .tag { font-size: .95rem; opacity: .85; animation: rise .7s .45s ease both; }
+  .walk { width: min(320px, 82vw); margin-top: 46px; animation: rise .6s .7s ease both; }
+  .track { position: relative; height: 62px; border-bottom: 3px dashed rgba(244,214,220,.55); }
+  .dog {
+    position: absolute; left: 0; bottom: -2px; width: 86px; height: 52px; color: var(--beige);
+    animation: stroll 3.4s linear forwards, bob .34s ease-in-out infinite;
+  }
+  .dog .leg { transform-box: fill-box; transform-origin: 50% 0; animation: step .68s ease-in-out infinite; }
+  .dog .leg.b { animation-delay: -.34s; }
+  .dog .tail { transform-box: fill-box; transform-origin: 100% 100%; animation: wagtail .3s ease-in-out infinite alternate; }
+  .loading { margin-top: 14px; font-size: .85rem; font-weight: 600; letter-spacing: .08em; opacity: .85; }
+  .loading i { font-style: normal; animation: blink 1.2s infinite; }
+  .loading i:nth-child(2) { animation-delay: .2s; }
+  .loading i:nth-child(3) { animation-delay: .4s; }
+  @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes rise { from { transform: translateY(14px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes stroll { from { left: 0; } to { left: calc(100% - 86px); } }
+  @keyframes bob { 0%,100% { margin-bottom: 0; } 50% { margin-bottom: 3px; } }
+  @keyframes step { 0%,100% { transform: rotate(-24deg); } 50% { transform: rotate(24deg); } }
+  @keyframes wagtail { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+  @keyframes blink { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .dog .leg, .dog .tail, .dog { animation-duration: 3.4s; } .dog .leg, .dog .tail { animation: none; } }
+  .slogan { color: var(--beige); font-size: .82rem; font-style: italic; opacity: .9; margin: -2px 0 6px; }
+
+  /* ---------- Thank-you end page ---------- */
+  .thanks {
+    display: none; position: absolute; inset: 0; z-index: 6; overflow: hidden;
+    flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    padding: 30px 26px; color: var(--beige);
+    background-color: var(--navy-dark);
+    background-image: var(--paw-navy), radial-gradient(circle at 50% 30%, #8a2447 0%, #4a0f24 75%);
+  }
+  .thanks.show { display: flex; animation: fadein .7s ease both; }
+  @keyframes fadein { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: scale(1); } }
+  .thanks .pup-thanks {
+    width: 120px; height: 120px; padding: 12px; color: var(--beige);
+    border: 3px solid var(--beige); border-radius: 50%; background: rgba(244,214,220,.08);
+  }
+  .thanks h2 { margin-top: 22px; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; font-size: 1.7rem; color: var(--beige); }
+  .thanks .quote {
+    margin: 20px 4px 0; padding: 16px 18px; font-size: 1.05rem; font-style: italic; line-height: 1.55;
+    border-left: 4px solid var(--beige-dark); background: rgba(244,214,220,.1); border-radius: 0 12px 12px 0; text-align: left;
+  }
+  .thanks .by { margin-top: 12px; font-size: .88rem; opacity: .85; }
+  .thanks .send { background: var(--beige); color: var(--navy-dark); border-color: var(--beige); max-width: 260px; background-image: none; }
+  .thanks .send:hover { background: #fff; }
+  .heart { position: absolute; bottom: -30px; color: #e8879f; opacity: 0; animation: floatup 5s ease-in infinite; }
+  .heart:nth-child(1) { left: 12%; font-size: 1.4rem; animation-delay: 0s; }
+  .heart:nth-child(2) { left: 30%; font-size: 1rem; animation-delay: 1.2s; }
+  .heart:nth-child(3) { left: 55%; font-size: 1.6rem; animation-delay: .6s; }
+  .heart:nth-child(4) { left: 75%; font-size: 1.1rem; animation-delay: 2s; }
+  .heart:nth-child(5) { left: 90%; font-size: 1.3rem; animation-delay: 3s; }
+  @keyframes floatup { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .85; } 100% { transform: translateY(-110vh); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .heart { display: none; } .thanks.show { animation: none; } }
+</style>
+</head>
+<body>
+  <!-- Doodle library: puppy face and bone -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="pup" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="32" cy="36" rx="17" ry="15"/>
+        <path d="M18 27C9 25 6 39 12 47c4-2 7-10 6-20z"/>
+        <path d="M46 27c9-2 12 12 6 20-4-2-7-10-6-20z"/>
+        <path d="M26 21c2-4 10-4 12 0"/>
+        <circle cx="26" cy="34" r="2" fill="currentColor"/>
+        <circle cx="38" cy="34" r="2" fill="currentColor"/>
+        <ellipse cx="32" cy="41" rx="3.6" ry="2.6" fill="currentColor"/>
+        <path d="M32 43.6V47M27 47c2.500 3 7.500 3 10 0"/>
+        <path d="M30 49.500c0 5 4 5 4 0"/>
+      </symbol>
+      <symbol id="bone" viewBox="0 0 60 24" fill="currentColor">
+        <rect x="12" y="8" width="36" height="8" rx="3"/>
+        <circle cx="10" cy="7" r="5"/><circle cx="10" cy="17" r="5"/>
+        <circle cx="50" cy="7" r="5"/><circle cx="50" cy="17" r="5"/>
+      </symbol>
+    </defs>
+  </svg>
+    <!-- Splash screen -->
+  <div class="splash" id="splash" role="status" aria-label="Paw Rescue is loading">
+    <svg class="splash-logo" aria-hidden="true"><use href="#pup"/></svg>
+    <h1>Paw Rescue</h1>
+    <p class="tag">Every puppy deserves a home 🐶</p>
+    <div class="walk" aria-hidden="true">
+      <div class="track">
+        <svg class="dog" viewBox="0 0 100 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path class="tail" d="M22 24c-6-10-12-12-16-6"/>
+          <line class="leg a" x1="32" y1="36" x2="32" y2="54"/>
+          <line class="leg b" x1="40" y1="37" x2="40" y2="54"/>
+          <ellipse cx="46" cy="28" rx="24" ry="11" fill="#4a0f24"/>
+          <line class="leg b" x1="58" y1="37" x2="58" y2="54"/>
+          <line class="leg a" x1="66" y1="36" x2="66" y2="54"/>
+          <circle cx="76" cy="20" r="9" fill="#4a0f24"/>
+          <ellipse cx="85" cy="23" rx="5" ry="3.500"/>
+          <circle cx="88" cy="22" r="1.800" fill="currentColor"/>
+          <circle cx="77" cy="18" r="1.400" fill="currentColor"/>
+          <path d="M70 13c-6 4-6 12-3 16 4-2 6-8 6-13z"/>
+        </svg>
+      </div>
+    </div>
+    <p class="loading">Loading<i>.</i><i>.</i><i>.</i></p>
+  </div>
+
+  <main class="app">
+    <div class="title">
+      <!-- Blush paw outline -->
+      <svg viewBox="0 0 64 64" fill="none" stroke="#f4d6dc" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M32 31c-8 0-15 8-15 14 0 5 4 8 9 8 3 0 4-1 6-1s3 1 6 1c5 0 9-3 9-8 0-6-7-14-15-14z"/>
+        <ellipse cx="14" cy="28" rx="5" ry="7" transform="rotate(-20 14 28)"/>
+        <ellipse cx="25" cy="16" rx="5" ry="7.5" transform="rotate(-8 25 16)"/>
+        <ellipse cx="39" cy="16" rx="5" ry="7.5" transform="rotate(8 39 16)"/>
+        <ellipse cx="50" cy="28" rx="5" ry="7" transform="rotate(20 50 28)"/>
+      </svg>
+      <div>
+        <h1>Rescue request</h1>
+        <p class="brand">🐾 Paw Rescue</p>
+        <p class="slogan">Every puppy deserves a home 🐶</p>
+        <p class="sub">Take a photo, tell us where you are, pick a shelter and describe what happened.</p>
+      </div>
+      <svg class="pup pup-head" aria-hidden="true"><use href="#pup"/></svg>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress" aria-label="Form progress">
+      <div class="step" id="stepPhoto"><div class="bar"></div><span>Photo</span></div>
+      <div class="step" id="stepLocation"><div class="bar"></div><span>Location</span></div>
+      <div class="step" id="stepShelter"><div class="bar"></div><span>Shelter</span></div>
+      <div class="step" id="stepDetails"><div class="bar"></div><span>Details</span></div>
+    </div>
+
+    <!-- 1. Camera -->
+    <label>Photo</label>
+    <div class="photo-box" id="photoBox"><span><svg class="pup" aria-hidden="true"><use href="#pup"/></svg>No photo yet</span></div>
+    <div class="photo-actions">
+      <label class="btn" for="cameraInput">Take photo</label>
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+      <label class="btn" for="fileInput">Upload</label>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+    </div>
+
+    <!-- 2. Location -->
+    <label for="location">Location</label>
+    <div class="loc-row">
+      <input type="text" id="location" placeholder="Enter the place or address">
+      <button type="button" class="gps" id="gpsBtn">Use GPS</button>
+    </div>
+
+    <!-- 3. Shelters near Mangaluru -->
+    <div class="field-label">Shelters near Mangaluru</div>
+    <p class="hint">Tick the shelter(s) you want this request sent to.</p>
+    <div class="shelter-tools">
+      <button type="button" class="link-btn" id="selectAll">Select all</button>
+      <button type="button" class="link-btn" id="clearAll">Clear</button>
+    </div>
+    <div class="shelter-list" id="shelterList"></div>
+
+    <!-- 4. Description -->
+    <label for="description">Description</label>
+    <textarea id="description" placeholder="Describe the situation"></textarea>
+
+    <div class="doodles" aria-hidden="true">
+      <svg class="bone"><use href="#bone"/></svg>
+      <svg class="pup"><use href="#pup"/></svg>
+      <svg class="pup"><use href="#pup"/></svg>
+      <svg class="pup"><use href="#pup"/></svg>
+      <svg class="bone"><use href="#bone"/></svg>
+    </div>
+
+    <!-- 5. Send -->
+    <button type="button" class="send" id="sendBtn">Send Rescue Request</button>
+    <p class="msg" id="msg" role="status"></p>
+    <p class="foot">Every paw counts 🐾</p>
+
+    <!-- Success screen -->
+    <section class="success" id="success" role="status" aria-live="polite">
+      <svg class="tick-circle" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="48"/>
+        <path d="M28 52 L44 68 L73 34"/>
+      </svg>
+      <svg class="pup pup-success" aria-hidden="true"><use href="#pup"/></svg>
+      <h2>Your request is sent</h2>
+      <p>It has been sent to:</p>
+      <ul class="sent-list" id="sentList"></ul>
+      <button type="button" class="send again" id="nextBtn">Continue</button>
+    </section>
+
+    <!-- Thank-you end page -->
+    <section class="thanks" id="thanks" role="status" aria-live="polite">
+      <span class="heart" aria-hidden="true">&#9829;</span><span class="heart" aria-hidden="true">&#9829;</span><span class="heart" aria-hidden="true">&#9829;</span><span class="heart" aria-hidden="true">&#9829;</span><span class="heart" aria-hidden="true">&#9829;</span>
+      <svg class="pup-thanks" aria-hidden="true"><use href="#pup"/></svg>
+      <h2>Thank you for your response</h2>
+      <p class="quote">Your kindness gave a small, frightened soul a safe place to rest and a reason to wag its tail again.</p>
+      <p class="by">With love, the Paw Rescue family 🐾</p>
+      <button type="button" class="send again" id="againBtn">Send another request</button>
+    </section>
+  </main>
+
+<script>
+  /* ---------- SHELTER LIST ----------
+     Add or remove shelters here. Each "id" is what your backend
+     receives, so it can forward the request to that shelter.
+     Only add shelters whose details you have confirmed. */
+  const SHELTERS = [
+    { id: 'act-vatsalya',  name: 'Animal Care Trust (ACT) – Vatsalya Shelter', area: 'Shaktinagar, Mangaluru' },
+    { id: 'feed-animal',   name: 'Feed Animal Save Animal Trust',              area: 'Mangaluru (run by Rajani Shetty)' }
+  ];
+
+  /* Set to false once your backend is ready. While true, the form
+     skips the server and simply shows the success tick for testing. */
+  const DEMO_MODE = true;
+  const API_URL = 'https://your-server.com/api/rescue'; // your own backend endpoint
+
+  const photoBox = document.getElementById('photoBox');
+  const cameraInput = document.getElementById('cameraInput');
+  const fileInput = document.getElementById('fileInput');
+  const locationInput = document.getElementById('location');
+  const descInput = document.getElementById('description');
+  const shelterList = document.getElementById('shelterList');
+  const msg = document.getElementById('msg');
+  const sendBtn = document.getElementById('sendBtn');
+  let photoFile = null;
+
+  /* Build the shelter checkboxes */
+  const checkSvg = '<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 L6.5 12 L13 4.5"/></svg>';
+  SHELTERS.forEach(s => {
+    const row = document.createElement('label');
+    row.className = 'shelter';
+    row.innerHTML =
+      '<input type="checkbox" value="' + s.id + '">' +
+      '<span class="box">' + checkSvg + '</span>' +
+      '<span><div class="name"></div><div class="area"></div></span>';
+    row.querySelector('.name').textContent = s.name;
+    row.querySelector('.area').textContent = s.area;
+    shelterList.appendChild(row);
+  });
+
+  function selectedShelters() {
+    return SHELTERS.filter(s =>
+      shelterList.querySelector('input[value="' + s.id + '"]').checked);
+  }
+
+  function updateProgress() {
+    document.getElementById('stepPhoto').classList.toggle('done', !!photoFile);
+    document.getElementById('stepLocation').classList.toggle('done', locationInput.value.trim() !== '');
+    document.getElementById('stepShelter').classList.toggle('done', selectedShelters().length > 0);
+    document.getElementById('stepDetails').classList.toggle('done', descInput.value.trim() !== '');
+  }
+
+  shelterList.addEventListener('change', e => {
+    e.target.closest('.shelter').classList.toggle('selected', e.target.checked);
+    updateProgress();
+  });
+  function setAll(state) {
+    shelterList.querySelectorAll('input').forEach(i => {
+      i.checked = state;
+      i.closest('.shelter').classList.toggle('selected', state);
+    });
+    updateProgress();
+  }
+  document.getElementById('selectAll').addEventListener('click', () => setAll(true));
+  document.getElementById('clearAll').addEventListener('click', () => setAll(false));
+
+  locationInput.addEventListener('input', updateProgress);
+  descInput.addEventListener('input', updateProgress);
+
+  function showMsg(text, type) {
+    msg.textContent = text;
+    msg.className = 'msg ' + (type || '');
+  }
+
+  function handlePhoto(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    photoFile = file;
+    const img = document.createElement('img');
+    img.src = URL.createObjectURL(file);
+    img.alt = 'Selected photo';
+    photoBox.innerHTML = '';
+    photoBox.appendChild(img);
+    updateProgress();
+  }
+  cameraInput.addEventListener('change', handlePhoto);
+  fileInput.addEventListener('change', handlePhoto);
+
+  document.getElementById('gpsBtn').addEventListener('click', () => {
+    if (!navigator.geolocation) {
+      showMsg('GPS is not available on this device. Type the location instead.', 'err');
+      return;
+    }
+    showMsg('Getting your location...');
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        const { latitude, longitude } = pos.coords;
+        locationInput.value = latitude.toFixed(5) + ', ' + longitude.toFixed(5);
+        updateProgress();
+        showMsg('Location added.', 'ok');
+      },
+      () => showMsg('Could not get location. Type it instead.', 'err')
+    );
+  });
+
+  function showSuccess(shelters) {
+    const list = document.getElementById('sentList');
+    list.innerHTML = '';
+    shelters.forEach(s => {
+      const li = document.createElement('li');
+      li.textContent = s.name;
+      list.appendChild(li);
+    });
+    document.getElementById('success').classList.add('show');
+    window.scrollTo(0, 0);
+    clearTimeout(thanksTimer);
+    thanksTimer = setTimeout(showThanks, 3500);
+  }
+
+  /* Success tick -> thank-you page (auto after 3.5s, or tap Continue) */
+  let thanksTimer = null;
+  function showThanks() {
+    clearTimeout(thanksTimer);
+    document.getElementById('thanks').classList.add('show');
+  }
+  document.getElementById('nextBtn').addEventListener('click', showThanks);
+
+  sendBtn.addEventListener('click', async () => {
+    const location = locationInput.value.trim();
+    const description = descInput.value.trim();
+    const shelters = selectedShelters();
+
+    if (!photoFile) return showMsg('Add a photo first.', 'err');
+    if (!location) return showMsg('Enter the location.', 'err');
+    if (shelters.length === 0) return showMsg('Select at least one shelter.', 'err');
+    if (!description) return showMsg('Describe the situation.', 'err');
+
+    const data = new FormData();
+    data.append('photo', photoFile);
+    data.append('location', location);
+    data.append('description', description);
+    // The backend reads these ids and forwards the request to each selected shelter
+    data.append('shelters', JSON.stringify(shelters.map(s => s.id)));
+
+    showMsg('Sending...');
+    sendBtn.disabled = true;
+    try {
+      if (!DEMO_MODE) {
+        const res = await fetch(API_URL, { method: 'POST', body: data });
+        if (!res.ok) throw new Error('Server error');
+      }
+      showMsg('');
+      showSuccess(shelters);
+    } catch (err) {
+      showMsg('Could not send the request. Check your connection and try again.', 'err');
+    } finally {
+      sendBtn.disabled = false;
+    }
+  });
+
+  /* Reset for a new request */
+  document.getElementById('againBtn').addEventListener('click', () => {
+    photoFile = null;
+    cameraInput.value = '';
+    fileInput.value = '';
+    photoBox.innerHTML = '<span><svg class="pup" aria-hidden="true"><use href="#pup"/></svg>No photo yet</span>';
+    locationInput.value = '';
+    descInput.value = '';
+    setAll(false);
+    showMsg('');
+    clearTimeout(thanksTimer);
+    document.getElementById('thanks').classList.remove('show');
+    document.getElementById('success').classList.remove('show');
+    updateProgress();
+  });
+</script>
+<script>
+  /* Splash: shows for ~3.5 seconds, tap to skip */
+  (function () {
+    const splash = document.getElementById('splash');
+    function closeSplash() {
+      if (splash.classList.contains('hide')) return;
+      splash.classList.add('hide');
+      setTimeout(() => splash.remove(), 700);
+    }
+    setTimeout(closeSplash, 3500);
+    splash.addEventListener('click', closeSplash);
+  })();
+</script>
+</body>
+</html>
