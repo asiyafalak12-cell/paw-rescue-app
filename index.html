@@ -413,7 +413,7 @@
     <label>Photo</label>
     <div class="photo-box" id="photoBox"><span><svg class="pup" aria-hidden="true"><use href="#pup"/></svg>No photo yet</span></div>
     <div class="photo-actions">
-      <label class="btn" for="cameraInput">Take photo</label>
+      <label class="btn" id="cameraBtn">Take photo</label>
       <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
       <label class="btn" for="fileInput">Upload</label>
       <input type="file" id="fileInput" accept="image/*" hidden>
@@ -567,21 +567,67 @@
   cameraInput.addEventListener('change', handlePhoto);
   fileInput.addEventListener('change', handlePhoto);
 
-  document.getElementById('gpsBtn').addEventListener('click', () => {
-    if (!navigator.geolocation) {
-      showMsg('GPS is not available on this device. Type the location instead.', 'err');
-      return;
-    }
-    showMsg('Getting your location...');
-    navigator.geolocation.getCurrentPosition(
-      pos => {
-        const { latitude, longitude } = pos.coords;
-        locationInput.value = latitude.toFixed(5) + ', ' + longitude.toFixed(5);
+  /* Native camera inside the Android app (Capacitor Camera plugin).
+     In a normal browser this falls back to the file/camera input. */
+  const Cap = window.Capacitor;
+  const isNative = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
+  document.getElementById('cameraBtn').addEventListener('click', async () => {
+    if (isNative && Cap.Plugins && Cap.Plugins.Camera) {
+      try {
+        const photo = await Cap.Plugins.Camera.getPhoto({
+          quality: 82,
+          allowEditing: false,
+          resultType: 'dataUrl',
+          source: 'CAMERA'
+        });
+        const blob = await (await fetch(photo.dataUrl)).blob();
+        photoFile = new File([blob], 'rescue-photo.jpg', { type: 'image/jpeg' });
+        const img = document.createElement('img');
+        img.src = photo.dataUrl;
+        img.alt = 'Selected photo';
+        photoBox.innerHTML = '';
+        photoBox.appendChild(img);
         updateProgress();
-        showMsg('Location added.', 'ok');
-      },
-      () => showMsg('Could not get location. Type it instead.', 'err')
-    );
+        showMsg('');
+      } catch (err) {
+        if (err && /cancel/i.test(err.message || '')) return;
+        showMsg('Camera did not open. Allow camera permission in Settings > Apps > Paw Rescue, or use Upload.', 'err');
+      }
+    } else {
+      cameraInput.click();
+    }
+  });
+
+  document.getElementById('gpsBtn').addEventListener('click', async () => {
+    showMsg('Getting your location...');
+    try {
+      let latitude, longitude;
+      if (isNative && Cap.Plugins && Cap.Plugins.Geolocation) {
+        const perm = await Cap.Plugins.Geolocation.requestPermissions();
+        if (perm.location !== 'granted' && perm.coarseLocation !== 'granted') {
+          throw new Error('permission denied');
+        }
+        const pos = await Cap.Plugins.Geolocation.getCurrentPosition({
+          enableHighAccuracy: true, timeout: 15000
+        });
+        latitude = pos.coords.latitude;
+        longitude = pos.coords.longitude;
+      } else if (navigator.geolocation) {
+        const pos = await new Promise((resolve, reject) =>
+          navigator.geolocation.getCurrentPosition(resolve, reject,
+            { enableHighAccuracy: true, timeout: 15000 }));
+        latitude = pos.coords.latitude;
+        longitude = pos.coords.longitude;
+      } else {
+        showMsg('GPS is not available on this device. Type the location instead.', 'err');
+        return;
+      }
+      locationInput.value = latitude.toFixed(5) + ', ' + longitude.toFixed(5);
+      updateProgress();
+      showMsg('Location added.', 'ok');
+    } catch (err) {
+      showMsg('Could not get location. Turn on phone Location, allow permission for Paw Rescue, or type the place instead.', 'err');
+    }
   });
 
   function showSuccess(shelters) {
